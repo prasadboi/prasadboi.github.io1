@@ -1,70 +1,34 @@
 ---
-title: "Sarcasm detection in news headlines"
-excerpt: "Tackles sarcasm detection on news headlines using deep NLP methods (LSTM, BERT) and also evaluates performance changes with varying embedding models"
+title: "CoBaLI – Continuous Batching for LLM Inference"
+excerpt: "C++/CUDA inference engine achieving 6.2× throughput via GPU-assisted scheduling on top of llama.cpp, without modifying model kernels"
 collection: portfolio
 ---
-**Stack:** Python | Keras | TensorFlow | NLTK | pandas | Word2Vec | BERT | LSTMs  
-## Overview  
+**Timeframe:** Aug 2025 – Nov 2025  
+**Stack:** C++17 · CUDA C · CMake · llama.cpp · Qwen2.5-0.5B-Instruct (GGUF) · NVIDIA RTX 4070 · Nsight Systems · Nsight Compute
 
-This project tackles sarcasm detection on news headlines using deep NLP methods. I used the *“News Headlines Dataset for Sarcasm Prediction”* and experimented with embeddings (Word2Vec, BERT) and recurrent models (LSTM) to distinguish sarcastic vs non-sarcastic headlines.
+## Overview
 
-## Data & Approach  
+Developed a C++/CUDA inference engine on top of llama.cpp (used as an immutable black-box backend) for Qwen2.5-0.5B-Instruct on a single RTX 4070. The engine demonstrates that significant throughput gains on commodity GPUs are possible through scheduling alone without modifying model kernels.
 
-- **Dataset:** Headlines labeled with `is_sarcastic` (0 or 1) along with their article link. :contentReference[oaicite:0]{index=0}  
-- **Preprocessing & features:**  
-  - Tokenization, lowercasing, stop-word removal via NLTK  
-  - Embedding strategies: Word2Vec pretrained vectors, fine-tuned BERT embeddings  
-- **Models evaluated:**  
-  - LSTM (baseline)  
-  - BERT-based classifier  
-  - Hybrid architectures combining embeddings + LSTM layers  
+## Architecture
 
+- **Host-side engine (C++)** → **CUDA selection kernel** → **llama.cpp black-box backend**
+- Manages KV-cache slots and request state entirely on the host side with a minimal CUDA selection kernel
+- All model computation (attention, matmul, RoPE, quantization) left untouched in llama.cpp
 
-## Results & Learnings  
+## Execution Modes
 
-- The models achieved competitive classification accuracy and F1 scores (detailed in the report).  
-- Word2Vec + LSTM baseline provided a strong starting point; BERT embeddings improved robustness on edge cases.  
-- Observed challenges included class imbalance, subtle lexical cues, and sarcasm’s dependency on context beyond a headline.
+1. **Sequential Serving** (baseline): processes one request at a time
+2. **Continuous Batching**: dynamically packs requests into llama batch each decode step, keeping up to 16 sequences active
+3. **Continuous Batching + Chunked Prefill**: splits long prefills at configurable chunk sizes, overlapping prefill and decode for maximum GPU utilization
 
+## Results
 
-## Links to Code & Report  
+| Mode | Time (186 prompts) | Speedup |
+|------|-------------------|---------|
+| Sequential | 154.17s | 1.0× |
+| Continuous Batching | 32.6s | **4.7×** |
+| CB + Prefill Split (chunk=256) | 24.69s | **6.2×** |
 
-- **Repository (code & notebooks):**  
-  [prasadboi/Sarcasm-detection-in-news-headlines](https://github.com/prasadboi/Sarcasm-detection-in-news-headlines/)  
-- **Detailed write-up / report:**  
-  (Should be available in the same repo—check for a `report.md`, `report.pdf`, or `docs/` folder)
-
-
-## Representative Snippets & Examples
-
-1. config / hyperparameters snippet
-
-```python
-EMBEDDING_DIM = 300
-LSTM_UNITS = 128
-DROPOUT_RATE = 0.3
-BATCH_SIZE = 64
-EPOCHS = 10
-LEARNING_RATE = 2e-5
-MAX_SEQ_LEN = 40
-```
-
-2. 🚀 train loop / model snippet
-
-```python
-from tensorflow.keras import Model
-from tensorflow.keras.layers import Input, LSTM, Dense, Dropout, Bidirectional
-from transformers import TFBertModel
-
-# Example: BERT + LSTM
-input_ids = Input(shape=(MAX_SEQ_LEN,), dtype='int32')
-attention_mask = Input(shape=(MAX_SEQ_LEN,), dtype='int32')
-
-bert_out = TFBertModel.from_pretrained('bert-base-uncased')(input_ids, attention_mask=attention_mask)[0]
-lstm_out = Bidirectional(LSTM(LSTM_UNITS, return_sequences=False))(bert_out)
-drop = Dropout(DROPOUT_RATE)(lstm_out)
-out = Dense(1, activation='sigmoid')(drop)
-
-model = Model(inputs=[input_ids, attention_mask], outputs=out)
-model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
-```
+- Optimal prefill chunk size is **256 tokens** — smaller (128) adds overhead, larger (512) lets long prefills block other requests
+- Nsight Systems profiling shows continuous mode reduces mean inter-kernel gap from **170 µs to 10 µs**, densifying the launch pattern and eliminating GPU idle time

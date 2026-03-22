@@ -26,11 +26,11 @@ author:
   avatar           : "profile.png"
   name             : "Arjun Parasuram Prasad"
   pronouns         : # example: "she/her"  
-  bio              : "MS CS @ NYU | ex-Providence, SuperPe"
+  bio              : "MS CS @ NYU | SWE Intern @ Corvic AI | ex-Providence, SuperPe"
   location         : "New York, USA"
-  employer         : "Agentic Learning AI Lab"
+  employer         : "Corvic AI"
   uri              : # URL
-  email            : "arjun.prasad@nyu.edu" 
+  email            : "ap9334@nyu.edu" 
 
   # Academic websites
   academia         : # URL

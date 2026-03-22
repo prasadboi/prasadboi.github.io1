@@ -1,64 +1,29 @@
 ---
-title: "Multiple College Library Management System"
-excerpt: "A Django-based web application to support library operations across multiple colleges. This system helps manage book inventory, track student book issues/returns, handle staff records, and manage relationships among students, colleges, and books through a relational database."
+title: "EcoScan – Sustainable Fashion Scanner"
+excerpt: "1st Place HackNYU 2025 (MLH) — Mobile app that scans clothing items and returns Eco-Scores with AI-powered greener alternatives"
 collection: portfolio
 ---
-**Duration:** January 2021 – May 2021  
-**Tech Stack:** Python · Django · MySQL · HTML/CSS · Bootstrap  
+**Timeframe:** Nov 2025  
+**Award:** 🏆 1st Place — Sustainability Track, HackNYU 2025 (Major League Hacking)  
+**Stack:** React Native · Expo · TypeScript · FastAPI · Supabase (Postgres) · Google Cloud Vision · Google Gemini 2.5-flash · Lykdat API
 
-## Project Overview  
+## Overview
 
-A Django-based web application to support library operations across multiple colleges. This system helps manage book inventory, track student book issues/returns, handle staff records, and manage relationships among students, colleges, and books through a relational database.
+Built a mobile app that scans clothing tags and items, returning an Eco-Score (0–100, A–F grading) with AI explanations and up to 40 greener alternatives per product. Won **1st place** in the HackNYU 2025 Sustainability Track.
 
-## Roles & Features  
+## Scan Pipeline
 
-- **User roles & authentication:**  
-  - Admin, Employee, and Student roles  
-  - Profile management, role-based access  
+The pipeline runs in **15–30 seconds** end to end:
 
-- **Book & Inventory Management:**  
-  - CRUD operations for books (add, update, delete)  
-  - Inventory tracking across multiple colleges  
+1. **Lykdat API** deep-tags the clothing image for item type, colors, patterns, brand (fallback: Vision OCR + Gemini)
+2. **Cloud Vision** reads label text for material composition, country of origin, certifications
+3. **Heuristic weighted eco-score formula** combines material impact matrix, origin labor/transport scores, and certification bonuses (GOTS, Fair Trade, B Corp)
+4. **Lykdat Global Search** finds ~40 visually similar retailer products
+5. Each alternative is deep-tagged, eco-scored, and **top 5** returned
 
-- **Issue/Return Workflow:**  
-  - Students can request, issue, or return books  
-  - Admin/employee approval workflows  
-  - Payment or fine capture for overdue books  
+## Key Features
 
-- **Student & College Entities:**  
-  - Student registration and membership tied to a specific `college_id`  
-  - Interlinked relationships between student, book, issue records, and staff  
-
-- **Admin Dashboard & Utilities:**  
-  - Approval dashboard for book requests  
-  - Reports of issued books, pending requests, inventory distribution  
-
-
-## Code Structure & Key Paths  
-
-- **Project entry points:**  
-  - `djangoProject1/settings.py`, `djangoProject1/urls.py`, `manage.py`  
-- **Accounts module:**  
-  - `accounts/models.py`  
-  - `accounts/views.py`  
-  - `accounts/urls.py`  
-  - `accounts/migrations/`  
-- **Library module:**  
-  - `library/models.py`  
-  - `library/views.py`  
-  - `library/urls.py`  
-  - `library/migrations/`  
-- **Templates:**  
-  - Stored in `templates/` (e.g. `add_book.html`, `request_book.html`, `return_book.html`, `admin_home.html`, `student_home.html`)  
-- **Static assets:**  
-  - Stored in `static/` (CSS, JS, images)  
-- **Dependencies:**  
-  - `requirements.txt`
-
-
-## Demo / Access & Contact  
-
-To view the full source code and live demo, please check the repository linked below or **contact me directly** for access:
-
-**Repository:**  
-[Multiple_college_lib_mgmt_sys on GitHub](https://github.com/prasadboi/Multiple_college_lib_mgmt_sys)
+- **Two-stage camera scan**: separate captures for the clothing and its tag
+- **Impact breakdown**: per-item scores for microplastics, carbon, water, and labor risk
+- **Personalized picks**: Gemini analyzes scan history to recommend products aligned with user style and sustainability preferences
+- **Scan history and trends** tracked via local AsyncStorage and Supabase

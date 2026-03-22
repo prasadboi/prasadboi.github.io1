@@ -1,31 +1,24 @@
 ---
-title: "T-N-T"
-excerpt: "Inventory Management Mobile app with scheduling, reminders, and to-do lists features"
+title: "RepoRecSys – GitHub Repository Recommendation System"
+excerpt: "Two-tower neural recommender with cold-start handling, hot model reloading, and containerized FastAPI inference (<100ms latency)"
 collection: portfolio
 ---
-**Timeline:** August 2020 - November 2020
-**Tech Stack:** Android Studio, Java, Firebase (Authentication, Firestore)
+**Timeframe:** Sep 2025 – Dec 2025  
+**Stack:** PyTorch · BERT · FastAPI · React 18 · TypeScript · Vite · Docker · Google Cloud Storage · Pub/Sub
 
-**Description:**
+## Overview
 
-The T-N-T mobile app was developed to assist users with inventory management, meeting scheduling, reminders, and to-do lists. The application leverages Firebase for authentication and data storage.
+Designed a two-tower (dual-encoder) neural recommender for GitHub repositories. User tower maps user IDs to 64d dense embeddings; item tower fuses repository ID, language, and 25 numeric features into 64d item embeddings. Relevance scored via dot-product similarity, trained with contrastive InfoNCE loss.
 
-**Key Features:**
+## Architecture
 
-* **Inventory Management:** The app provides functionality to manage inventories, likely within specific categories such as "Kitchen Appliances," as suggested by the code.
-* **Meeting Scheduling and Reminders:** Users can schedule meetings, set reminders, and receive notifications. The app uses the `AlarmManager` to trigger notifications.
-* **To-Do List Creation:** Users can create and manage to-do lists with tasks, descriptions, dates, and times. This data is stored in Firebase.
-* **User Authentication:** The app uses Firebase Authentication for user registration and login, including phone number verification and OTP verification.
-* **Dashboard:** The `DashboardMainActivity` serves as the main screen, potentially displaying categories or other relevant information.
-* **Email Verification:** The app includes functionality for email verification.
+- **Training**: 3 epochs, batch size 2048, with negative sampling
+- **Evaluation**: Precision@10, Recall@10, NDCG@10
+- **Cold-start handling**: new users published to Pub/Sub; global popular repos returned as fallback until starred-repo data is ingested
+- **Data ingestion pipeline**: listens to Pub/Sub → fetches starred repos from GitHub API → augments with metadata → saves to GCS
+- **Hot model reloading**: GCS polled every 10 minutes for updated artifacts; in-memory model swapped without restart
+- **Admin dashboard**: React frontend to trigger ingest, train, reload, and view system status
 
-**Application Component Behavior:**
+## Deployment
 
-* **MainScreen:** This activity handles phone number input and redirects users to the registration screen.
-* **Register:** This activity handles user registration, storing user data (username, email, phone, profession) in Firebase. It also sets up default categories.
-* **PhoneVerification:** This activity handles phone number verification using Firebase.
-* **verify\_otp:** This activity handles OTP verification.
-* **DashboardMainActivity:** This activity likely displays the main dashboard with different categories.
-* **ToDoListActivity:** This activity displays the user's to-do list.
-* **Add\_events:** This activity allows users to add new events or tasks to their to-do list, including setting dates, times, and descriptions.  It also integrates with the `AlarmManager` to set reminders.
-* **details:** This activity displays the details of a selected to-do list item.
+Containerized **FastAPI** inference service behind a REST endpoint, returning top-K recommendations in **<100 ms** median latency for typical users.
